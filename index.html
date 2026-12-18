@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GFR hesaplama</title>
+<meta name="claude:search" content="Türkçe eGFR hesaplayıcı: yaş, cinsiyet ve serum kreatinin girilince CKD-EPI 2021 ile tahmini glomerüler filtrasyon hızını ve KDIGO evresini gösterir. İsteğe bağlı sistatin C ile CKD-EPI kreatinin-sistatin ve kilo ile Cockcroft-Gault kreatinin klirensi hesaplar. Yeşil ve pembe bloklu, telefona uygun tek ekranlık bir klinik hesap aracı.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GFR">
+<meta name="theme-color" content="#00a86b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#eef7f2);--mut:light-dark(#4a564f,#a9bdb2);--em:#00a86b;--emd:light-dark(#00804f,#3fd49a);--pk:light-dark(#ffd6e0,#4a2430);--pki:light-dark(#3a0f1c,#ffe3ea);--line:light-dark(#d9e3dd,#1f3a2d);--field:light-dark(#f4f8f6,#0b2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#hero{grid-column:2;grid-row:1/span 2}#form{grid-column:1;grid-row:1}#extra{grid-column:1/-1}}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:800;margin:0}
+h2{font-size:18px;margin:0 0 8px;font-weight:800}
+p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:20px 16px 0;max-width:1100px;margin:0 auto}
+.top p{color:var(--mut);font-size:14px}
+section{border-radius:18px}
+#form{border:2px solid var(--line);padding:16px;display:grid;gap:14px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.hint{font-weight:400;color:var(--mut);font-size:13px}
+input{width:100%;font:inherit;font-size:20px;font-weight:600;padding:10px 12px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.row{display:flex;gap:8px}.row input{flex:1}
+.seg{display:flex;background:var(--field);border:2px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;font:inherit;font-weight:600;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer;padding:0 10px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--em);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#hero{background:var(--em);color:#fff;padding:22px 20px;display:grid;gap:14px}
+#hero .lab{font-size:15px;opacity:.92}
+#val{font-size:clamp(64px,20vw,112px);font-weight:800;line-height:1;letter-spacing:-.02em}
+#val small{font-size:18px;font-weight:600;letter-spacing:0;margin-left:6px}
+#stage{display:inline-block;background:#fff;color:#04140d;font-weight:800;border-radius:10px;padding:6px 12px;font-size:20px}
+#sdesc{font-size:17px;font-weight:600}
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.scale div{background:rgba(255,255,255,.22);border-radius:6px;padding:6px 2px;text-align:center;font-size:13px;line-height:1.2}
+.scale div b{display:block;font-size:15px}
+.scale div.on{background:#fff;color:#04140d}
+#warn{background:var(--pk);color:var(--pki);border-radius:12px;padding:10px 12px;font-size:15px}
+#warn:empty{display:none}
+#hero #warn{background:#ffd6e0;color:#3a0f1c}
+#extra{background:var(--pk);color:var(--pki);padding:18px 16px;display:grid;gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.card{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px}
+.card .n{font-size:40px;font-weight:800;line-height:1.05}
+.card .n small{font-size:14px;font-weight:600;margin-left:4px;color:var(--mut)}
+.card .t{font-weight:800}
+.card .s{font-size:14px;color:var(--mut)}
+.card.off .n{color:var(--mut);font-size:16px;font-weight:600;padding:12px 0}
+details{border-top:2px solid var(--line);padding-top:12px;grid-column:1/-1}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.f{font-size:14px;color:var(--mut);display:grid;gap:10px}
+.f code{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.f a{color:var(--emd)}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 28px;font-size:13px;color:var(--mut)}
+button.clear{font:inherit;font-size:14px;background:none;border:0;color:var(--emd);text-decoration:underline;cursor:pointer;min-height:44px;justify-self:start;padding:0}
+</style>
+</head>
+<body>
+<div class="top"><h1>GFR hesaplama</h1><p>Yetişkinler için · CKD-EPI 2021 · KDIGO</p></div>
+<main>
+<section id="form">
+  <div class="two">
+    <div><label for="age">Yaş <span class="hint">(yıl)</span></label><input id="age" type="number" inputmode="numeric" min="18" max="120" placeholder="ör. 58"></div>
+    <div><label id="sexl">Cinsiyet</label><div class="seg" role="group" aria-labelledby="sexl"><button type="button" data-sex="F" aria-pressed="true">Kadın</button><button type="button" data-sex="M" aria-pressed="false">Erkek</button></div><input id="sex" type="hidden" value="F"></div>
+  </div>
+  <div>
+    <label for="scr">Serum kreatinin</label>
+    <div class="row"><input id="scr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="ör. 1,10"><div class="seg" role="group" aria-label="Birim"><button type="button" data-u="mg" aria-pressed="true">mg/dL</button><button type="button" data-u="um" aria-pressed="false">µmol/L</button></div></div>
+    <input id="unit" type="hidden" value="mg">
+  </div>
+  <div class="two">
+    <div><label for="cys">Sistatin C <span class="hint">(mg/L, isteğe bağlı)</span></label><input id="cys" type="number" inputmode="decimal" step="0.01" min="0" placeholder="ör. 0,95"></div>
+    <div><label for="wt">Kilo <span class="hint">(kg, isteğe bağlı)</span></label><input id="wt" type="number" inputmode="decimal" step="0.1" min="0" placeholder="ör. 70"></div>
+  </div>
+  <button type="button" class="clear" id="clr">Alanları temizle</button>
+</section>
+
+<section id="hero" aria-live="polite">
+  <p class="lab">eGFR · CKD-EPI 2021 kreatinin (ırk katsayısız)</p>
+  <div id="val">–<small>mL/dk/1,73 m²</small></div>
+  <div><span id="stage">Evre –</span></div>
+  <p id="sdesc">Yaş, cinsiyet ve kreatinin girin.</p>
+  <div class="scale" id="scale"></div>
+  <p id="warn"></p>
+</section>
+
+<section id="extra">
+  <h2>Diğer hesaplamalar</h2>
+  <div class="cards" id="cards"></div>
+  <details>
+    <summary>Kullanılan formüller ve kaynaklar</summary>
+    <div class="f">
+      <p><b>CKD-EPI 2021 kreatinin:</b> <code>142 × min(Kr/κ,1)^α × max(Kr/κ,1)^−1,200 × 0,9938^yaş × 1,012 [kadın]</code>; κ = 0,7 (K) / 0,9 (E), α = −0,241 (K) / −0,302 (E).</p>
+      <p><b>CKD-EPI 2021 kreatinin–sistatin C:</b> <code>135 × min(Kr/κ,1)^α × max(Kr/κ,1)^−0,544 × min(SisC/0,8,1)^−0,323 × max(SisC/0,8,1)^−0,778 × 0,9961^yaş × 0,963 [kadın]</code>; α = −0,219 (K) / −0,144 (E).</p>
+      <p><b>CKD-EPI 2012 sistatin C:</b> <code>133 × min(SisC/0,8,1)^−0,499 × max(SisC/0,8,1)^−1,328 × 0,996^yaş × 0,932 [kadın]</code>.</p>
+      <p><b>Cockcroft-Gault:</b> <code>(140 − yaş) × kilo / (72 × Kr) × 0,85 [kadın]</code>, sonuç mL/dk (vücut yüzeyine göre düzeltilmemiş, gerçek kilo ile).</p>
+      <p>Kreatinin dönüşümü: 1 mg/dL = 88,4 µmol/L. KDIGO evreleri: G1 ≥90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 &lt;15 mL/dk/1,73 m².</p>
+      <p>Kaynaklar: <a href="https://www.niddk.nih.gov/research-funding/research-programs/kidney-clinical-research-epidemiology/laboratory/glomerular-filtration-rate-equations/adults">NIDDK, eGFR Equations for Adults</a> · <a href="https://www.kidney.org/professionals/ckd-epi-creatinine-equation-2021">NKF, CKD-EPI Creatinine Equation (2021)</a> · <a href="https://www.kidney.org/professionals/ckd-epi-creatinine-cystatin-equation-2021">NKF, CKD-EPI Creatinine-Cystatin Equation (2021)</a></p>
+    </div>
+  </details>
+</section>
+</main>
+<footer>Klinik karar desteği içindir; sonuçlar hekim değerlendirmesinin yerini tutmaz. Akut böbrek hasarı, gebelik, aşırı kas kütlesi veya ampütasyon gibi durumlarda eGFR güvenilir olmayabilir. Girilen değerler yalnızca bu cihazda saklanır.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const ids=['age','sex','scr','unit','cys','wt'];
+const ST=[['G1',90,'Normal veya yüksek'],['G2',60,'Hafif azalmış'],['G3a',45,'Hafif–orta derecede azalmış'],['G3b',30,'Orta–ağır derecede azalmış'],['G4',15,'Ağır derecede azalmış'],['G5',0,'Böbrek yetmezliği']];
+const RNG=['≥90','60–89','45–59','30–44','15–29','<15'];
+const stageOf=g=>ST.findIndex(s=>g>=s[1]);
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?x:null};
+const fmt=(x,d=0)=>x.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
+
+function ckdCr(scr,age,f){const k=f?.7:.9,a=f?-.241:-.302,r=scr/k;return 142*Math.min(r,1)**a*Math.max(r,1)**-1.2*.9938**age*(f?1.012:1)}
+function ckdCrCys(scr,cys,age,f){const k=f?.7:.9,a=f?-.219:-.144,r=scr/k,c=cys/.8;return 135*Math.min(r,1)**a*Math.max(r,1)**-.544*Math.min(c,1)**-.323*Math.max(c,1)**-.778*.9961**age*(f?.963:1)}
+function ckdCys(cys,age,f){const c=cys/.8;return 133*Math.min(c,1)**-.499*Math.max(c,1)**-1.328*.996**age*(f?.932:1)}
+function cg(scr,age,wt,f){return (140-age)*wt/(72*scr)*(f?.85:1)}
+
+function setSeg(attr,val){document.querySelectorAll('[data-'+attr+']').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val))}
+function card(t,v,unit,s){return v==null?`<div class="card off"><p class="t">${t}</p><p class="n">${unit}</p><p class="s">${s}</p></div>`:`<div class="card"><p class="t">${t}</p><p class="n">${v}<small>${unit}</small></p><p class="s">${s}</p></div>`}
+
+function calc(){
+  const age=num($('age').value),f=$('sex').value==='F',u=$('unit').value;
+  let scr=num($('scr').value);const cys=num($('cys').value),wt=num($('wt').value);
+  setSeg('sex',$('sex').value);setSeg('u',u);
+  $('scr').placeholder=u==='mg'?'ör. 1,10':'ör. 97';
+  if(scr&&u==='um')scr=scr/88.4;
+  const w=[];
+  if(age&&age<18)w.push('CKD-EPI denklemleri 18 yaş ve üzeri içindir; çocuklarda CKiD (Schwartz) denklemi kullanılmalıdır.');
+  if(age&&age>120)w.push('Yaş değerini kontrol edin.');
+  if(scr&&(scr<0.1||scr>25))w.push('Kreatinin değeri olağan aralığın dışında; birimi kontrol edin'+(u==='mg'&&scr>25?' (µmol/L mi girildi?)':'')+'.');
+  if(u==='um'&&num($('scr').value)&&num($('scr').value)<15)w.push('µmol/L için düşük bir değer; mg/dL mi girildi?');
+  const ok=age&&age>=18&&age<=120&&scr;
+  const g=ok?ckdCr(scr,age,f):null;
+  const si=g!=null?stageOf(g):-1;
+  $('val').innerHTML=(g!=null?fmt(g):'–')+'<small>mL/dk/1,73 m²</small>';
+  $('stage').textContent=si>=0?'KDIGO '+ST[si][0]:'Evre –';
+  $('sdesc').textContent=si>=0?ST[si][2]+(si===1?' (albüminüri/yapısal bulgu yoksa KBH tanımını karşılamaz)':si===0?' (albüminüri/yapısal bulgu yoksa KBH tanımını karşılamaz)':''):'Yaş, cinsiyet ve kreatinin girin.';
+  $('scale').innerHTML=ST.map((s,i)=>`<div class="${i===si?'on':''}"><b>${s[0]}</b>${RNG[i]}</div>`).join('');
+  $('warn').textContent=w.join(' ');
+  const c=[];
+  const okA=age&&age>=18&&age<=120;
+  if(okA&&scr&&cys){const v=ckdCrCys(scr,cys,age,f),s=ST[stageOf(v)][0];c.push(card('CKD-EPI 2021 kreatinin–sistatin C',fmt(v),'mL/dk/1,73 m²','KDIGO '+s+' · KDIGO\'nun doğrulama için önerdiği birleşik denklem'))}
+  else c.push(card('CKD-EPI 2021 kreatinin–sistatin C',null,'Sistatin C girin','Kreatinin ve sistatin C birlikte gerekir'));
+  if(okA&&cys){const v=ckdCys(cys,age,f),s=ST[stageOf(v)][0];c.push(card('CKD-EPI 2012 sistatin C',fmt(v),'mL/dk/1,73 m²','KDIGO '+s+' · yalnız sistatin C ile'))}
+  else c.push(card('CKD-EPI 2012 sistatin C',null,'Sistatin C girin','Yalnız sistatin C ile hesaplanır'));
+  if(okA&&scr&&wt){const v=cg(scr,age,wt,f);c.push(card('Cockcroft-Gault kreatinin klirensi',fmt(v),'mL/dk','Gerçek kilo ile, vücut yüzeyine göre düzeltilmemiş · ilaç dozlamada kullanılır'))}
+  else c.push(card('Cockcroft-Gault kreatinin klirensi',null,'Kilo girin','Yaş, kreatinin ve kilo gerekir'));
+  $('cards').innerHTML=c.join('');
+  try{localStorage.setItem('gfr-v1',JSON.stringify(Object.fromEntries(ids.map(i=>[i,$(i).value]))))}catch(e){}
+}
+
+try{const s=JSON.parse(localStorage.getItem('gfr-v1')||'{}');ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]})}catch(e){}
+document.querySelectorAll('[data-sex]').forEach(b=>b.addEventListener('click',()=>{$('sex').value=b.dataset.sex;calc()}));
+document.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>{
+  const old=$('unit').value,nu=b.dataset.u,x=num($('scr').value);
+  if(old!==nu&&x){$('scr').value=nu==='um'?Math.round(x*88.4):(x/88.4).toFixed(2)}
+  $('unit').value=nu;calc()}));
+['age','scr','cys','wt'].forEach(i=>$(i).addEventListener('input',calc));
+$('clr').addEventListener('click',()=>{['age','scr','cys','wt'].forEach(i=>$(i).value='');calc();$('age').focus()});
+calc();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
